@@ -81,9 +81,47 @@
     main { padding: 0; }
     a { color: var(--ink); }
   }
+
+  /* Scrolling SEM background */
+  .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #2b3035; }
+  .bg-img {
+    position: absolute; inset: -6%;
+    background-size: cover; background-position: center;
+    opacity: 0; will-change: opacity, transform;
+    transition: opacity 0.2s linear;
+  }
+  .bg-img:first-child { opacity: 1; }
+  .bg::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(31,95,122,0.25), rgba(29,35,41,0.35));
+  }
+  main {
+    margin: 120px auto 80px;
+    background: rgba(251,251,250,0.96);
+    border-radius: 14px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+  }
+  .credit { margin-top: 8px; }
+  @media (max-width: 600px) {
+    main { margin: 40px 10px 40px; border-radius: 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bg-img { transition: none; }
+  }
+  @media print {
+    .bg { display: none; }
+    main { margin: 0; box-shadow: none; background: #fff; }
+  }
 </style>
 </head>
 <body>
+<div class="bg" aria-hidden="true">
+  <div class="bg-img" style="background-image:url('images/sem-06.jpg')"></div>
+  <div class="bg-img" style="background-image:url('images/sem-09.jpg')"></div>
+  <div class="bg-img" style="background-image:url('images/sem-12.jpg')"></div>
+  <div class="bg-img" style="background-image:url('images/sem-16.jpg')"></div>
+  <div class="bg-img" style="background-image:url('images/sem-20.jpg')"></div>
+</div>
 <main>
 
 <header>
@@ -207,8 +245,34 @@
 <h2>Languages</h2>
 <p>Greek is my mother tongue. I work in English, French and Spanish.</p>
 
-<footer>Last updated December 2026</footer>
+<footer>Last updated December 2026<div class="credit">Background: scanning electron microscopy images, MNCN-CSIC</div></footer>
 
 </main>
+<script>
+(function () {
+  var layers = document.querySelectorAll('.bg-img');
+  var n = layers.length;
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function update() {
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var t = max > 0 ? Math.min(Math.max(window.scrollY / max, 0), 1) : 0;
+    var pos = t * (n - 1);
+    for (var i = 0; i < n; i++) {
+      var d = Math.abs(pos - i);
+      layers[i].style.opacity = Math.max(0, 1 - d).toFixed(3);
+      if (!still) {
+        var shift = (pos - i) * -30;
+        layers[i].style.transform = 'translateY(' + shift.toFixed(1) + 'px) scale(1.04)';
+      }
+    }
+  }
+  var ticking = false;
+  window.addEventListener('scroll', function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(function () { update(); ticking = false; }); }
+  }, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+})();
+</script>
 </body>
 </html>
